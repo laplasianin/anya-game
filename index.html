@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Аня</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;background:#2c2838;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{display:grid;place-items:center}
+canvas{image-rendering:pixelated;display:block;touch-action:none;background:#f7f3e9}
+#pad{display:none;position:fixed;inset:0;pointer-events:none}
+.touch #pad{display:block}
+#pad button,#dpad{pointer-events:auto;touch-action:none;position:absolute;padding:0;box-sizing:border-box}
+#dpad{left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:#2c28382b;border:2px solid #fffdf4cc;box-shadow:0 0 0 1.5px #2c283877,inset 0 0 0 1.5px #2c283855}
+#dpad i{filter:drop-shadow(0 0 1.5px #2c2838) drop-shadow(0 0 1px #2c2838);position:absolute;width:0;height:0;border:11px solid transparent;opacity:.75}
+#dpad .l{left:8px;top:51px;border-right-color:#fffdf4;border-left-width:0}#dpad .r{right:8px;top:51px;border-left-color:#fffdf4;border-right-width:0}
+#dpad .u{top:8px;left:51px;border-bottom-color:#fffdf4;border-top-width:0}#dpad .d{bottom:8px;left:51px;border-top-color:#fffdf4;border-bottom-width:0}
+#dpad.on-l .l,#dpad.on-r .r,#dpad.on-u .u,#dpad.on-d .d{opacity:1;filter:drop-shadow(0 0 5px #ffe07a)}
+#pad button{width:60px;height:60px;border-radius:50%;border:3px solid #2c2838;display:grid;place-items:center;--r:max(8px,env(safe-area-inset-right));--b:max(14px,env(safe-area-inset-bottom))}
+#pad button{opacity:.78;transition:opacity .15s}#dpad{transition:opacity .15s}#pad button.under,#dpad.under{opacity:.26}#pad button.on{opacity:1;transform:scale(.92);filter:brightness(1.15)}
+#pad svg{width:30px;height:30px;pointer-events:none}
+#pad .j{width:76px;height:76px;background:#fffdf4;right:var(--r);bottom:var(--b)}
+#pad .blue{background:#4a90ea;right:calc(var(--r) + 82px);bottom:var(--b)}
+#pad .red{background:#ea4860;right:calc(var(--r) + 72px);bottom:calc(var(--b) + 66px)}
+#pad .yellow{background:#ffc53a;right:calc(var(--r) + 4px);bottom:calc(var(--b) + 84px)}
+#pad .esc{width:58px;height:58px;background:#fffdf4;border-color:#2c2838;color:#2c2838;font:700 17px sans-serif;right:var(--r);top:max(8px,env(safe-area-inset-top))}
+@media(orientation:portrait){.touch{place-items:start center}.touch canvas{margin-top:max(74px,env(safe-area-inset-top))}#dpad,#pad button{margin-bottom:6vh}#pad .esc{margin:0}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Игра «Аня»"></canvas>
+<div id="pad">
+<div id="dpad" role="group" aria-label="Ходьба"><i class="l"></i><i class="r"></i><i class="u"></i><i class="d"></i></div>
+<button data-k="esc" class="esc" aria-label="Пауза">II</button>
+<button data-k="blue" class="blue" aria-label="Синяя краска"><svg viewBox="0 0 24 24"><path d="M12 2C9 8 5 11 5 15.500a7 7 0 0 0 14 0C19 11 15 8 12 2z" fill="#fff" stroke="#1f3f7c" stroke-width="1.600"/></svg></button>
+<button data-k="red" class="red" aria-label="Красная краска"><svg viewBox="0 0 24 24"><path d="M3 9h9V4l9 8-9 8v-5H3z" fill="#fff" stroke="#7c1428" stroke-width="1.600" stroke-linejoin="round"/></svg></button>
+<button data-k="yellow" class="yellow" aria-label="Жёлтая краска"><svg viewBox="0 0 24 24"><g stroke="#8a5200" stroke-width="2.200" stroke-linecap="round"><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4M4.600 4.600l2.800 2.800M16.600 16.600l2.800 2.800M19.400 4.600l-2.800 2.800M7.400 16.600l-2.800 2.800"/></g><circle cx="12" cy="12" r="5" fill="#fff" stroke="#8a5200" stroke-width="1.600"/></svg></button>
+<button data-k="j" class="j" aria-label="Прыжок"><svg viewBox="0 0 24 24"><path d="M4 15l8-9 8 9" fill="none" stroke="#2c2838" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+<script src="js/font.js?v=1"></script>
+<script src="js/paint.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/sheets.js?v=1"></script>
+<script src="js/core.js?v=1"></script>
+<script src="js/save.js?v=1"></script>
+<script src="js/talk.js?v=1"></script>
+<script src="js/art.js?v=1"></script>
+<script src="js/body.js?v=1"></script>
+<script src="js/things-art.js?v=1"></script>
+<script src="js/things.js?v=1"></script>
+<script src="js/page.js?v=1"></script>
+<script src="js/threats.js?v=1"></script>
+<script src="js/anya.js?v=1"></script>
+<script src="js/book.js?v=1"></script>
+<script src="js/ch1-art.js?v=1"></script>
+<script src="js/ch1.js?v=1"></script>
+<script src="js/ch2-art.js?v=1"></script>
+<script src="js/ch2.js?v=1"></script>
+<script src="js/ch3-art.js?v=1"></script>
+<script src="js/ch3.js?v=1"></script>
+<script src="js/drive.js?v=1"></script>
+<script src="js/ch4-art.js?v=1"></script>
+<script src="js/ch4.js?v=1"></script>
+<script src="js/ch5-art.js?v=1"></script>
+<script src="js/ch5.js?v=1"></script>
+<script src="js/letter.js?v=1"></script>
+<script src="js/menu.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>
