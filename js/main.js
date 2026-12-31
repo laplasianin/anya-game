@@ -6,5 +6,5 @@
   for (const p of (q.get('mem') || '').split(',')) { const [k, v] = p.split(':'); if (MEMORY.includes(k) && ['blue', 'red', 'yellow'].includes(v)) Save.data.mem[k] = v; }
   if (q.has('calm')) Save.opt.calm = 1; Sound.setVolume({ music: Save.opt.music, sfx: Save.opt.sfx });
   const at = go && Chapters.find(go);
-  if (at) boot(Play, at[0], at[1], { boss: +q.get('boss') || 1 }); else { if (go) console.error('нет страницы ' + go); boot(Title); }
+  if (at) boot(Play, at[0], at[1], { boss: +q.get('boss') || 1 }); else { if (go) console.error('нет страницы ' + go); boot(Title, 'press'); }
 }

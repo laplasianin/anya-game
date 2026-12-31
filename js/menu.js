@@ -75,15 +75,20 @@ const { Title, Pause } = (() => {
     if (A) return []; const q = {}; return [() => { q.back = Sketch.art(canvas(480, 270, world), { px: 2, ax: 0, ay: 0, solid: 1, light: .1, hatch: .75, seed: 5 }); }, () => { const p = Art.crop('anya', 'paint', 3); q.anya = { w: p.col.width, h: p.col.height, ax: p.ax, ay: p.ay, col: p.col, ink: [] }; q.idle = plain('anya', 'joy0', { k: 2 }); },
       () => { q.cat = actor('cat', 'sit0', { k: 2, boil: 2 }); q.catN = plain('cat', 'sit0', { k: 2, flip: 1 }); q.catB = plain('cat', 'blink', { k: 2, flip: 1 }); q.catH = plain('cat', 'happy', { k: 2, flip: 1 }); }, () => { q.sw = {}; for (const c of DAYS) q.sw[c] = [0, 1, 2].map(i => plain('anya', 'swing.' + c + i, { k: 2 })); q.sit = ['look0', 'look1', 'laugh0', 'laugh1'].map(f => plain('alina', 'sit.' + f, { k: 2, flip: 1 })); }, () => { q.dog = actor('dog', 'sit0', { k: 2, boil: 2 }); q.dogN = plain('dog', 'sit0', { k: 2, flip: 1 }); q.dogH = plain('dog', 'happy', { k: 2, flip: 1 }); A = q; }];
   }
+  // Первый экран: браузер не даёт звука до нажатия, поэтому музыка и краски ждут его вместе. Esc и Shift звука не разрешают; касание — на отпускании, как велит iOS
+  let any = false; const anyKey = e => { if (M.mode !== 'press' || e.type === 'keydown' && /^(Escape|Shift|Control|Alt|Meta|CapsLock|Tab|Fn|OS)/.test(e.key)) return; any = true; Sound.init(); };
+  for (const n of ['keydown', 'pointerup']) addEventListener(n, anyKey);
+  const curtain = () => { M.t = 0; tapClear(); show('main'); music('title', { pencil: 1, blue: 0, red: 0, yellow: 0 }); };
   function enter(what) {
     tapClear(); if (what === 'credits') { M.mode = 'credits'; M.t = 0; M.mt = 0; Paint.reset(); return bakeEnd(); }
-    M.t = 0; M.extra = 0; M.catK = M.dogK = M.catT = M.dogT = 0; Paint.reset(); show('main'); volume(); music('title', { pencil: 1, blue: 0, red: 0, yellow: 0 }); M.lay = { pencil: 1, blue: 0, red: 0, yellow: 0 }; return bakeTitle();
+    M.t = 0; M.extra = 0; M.catK = M.dogK = M.catT = M.dogT = 0; Paint.reset(); volume(); if (what === 'press') { any = false; show('press'); } else curtain(); M.lay = { pencil: 1, blue: 0, red: 0, yellow: 0 }; return bakeTitle();
   }
   const tapClear = () => takeTap(), tip = () => [128, 172];
   function dropPaint([, x, y, r, col], i) { Paint.blob(x, y, r, col, { kind: i < 3 && !Save.opt.calm ? 'splash' : '', s: 90 + i * 17, t: 46 }); if (i < 3) sfx('brush', col); M.lay[col] = 1; music('title', M.lay); }
   function finish() { DROPS.forEach((d, i) => { if (d[0] >= M.t) { Paint.blob(d[1], d[2], d[3], d[4], { s: 90 + i * 17, t: 24 }); M.lay[d[4]] = 1; } }); sfx('splash'); music('title', M.lay); M.t = FULL; M.catK = M.dogK = 1; M.subK = 1; }
   function update() {
     const t = takeTap(); M.mt = (M.mt || 0) + 1; if (M.mode === 'credits' || M.mode === 'after' || M.mode === 'last') return endUpdate(t);
+    if (M.mode === 'press') { if (any || Core.device !== 'touch' && (okHit() || hit.l || hit.r || hit.u || hit.d)) { any = false; sfx('ok'); curtain(); } return; }
     if (M.t < FULL) { if (M.t > 8 && (okHit() || t || hit.u || hit.d)) { finish(); list.t = 0; return; } M.t++; DROPS.forEach((d, i) => { if (M.t === d[0]) dropPaint(d, i); }); } else M.t++;
     if (M.t > 128) M.dogK = Math.min(1, M.dogK + 1 / 36); if (M.t > 100) M.catK = Math.min(1, M.catK + 1 / 36); if (M.catK >= 1) M.catT++; if (M.dogK >= 1) M.dogT++; if (M.t === 146 && M.mode === 'main') sfx('purr'); if (M.t < 140) return;
     if (M.mode === 'main') { if (list.update(t) === false && t && M.extra < 24) { M.extra++; const c = DAYS[M.extra % 3]; Paint.blob(t.x, t.y, 34 + rnd(M.extra) * 16, c, { t: 34 }); sfx('brush', c); } return; } // ткни в лист: клякса
@@ -98,11 +103,15 @@ const { Title, Pause } = (() => {
   function draw() {
     const g = c; if (M.mode === 'credits' || M.mode === 'after' || M.mode === 'last') return endDraw(g);
     Paint.frame(g, 0, 0, (q, ink) => Paint.put(q, A.back, 0, 0, {}, ink)); g.imageSmoothingEnabled = false; const t = M.t;
-    if (M.mode === 'main') {
+    if (M.mode === 'main' || M.mode === 'press') {
       // Раскрасились: подпрыгнули и обернулись к Ане
       const pet = (key, a, k, n, x, y, o, now) => { if (k < 1) A[key] = Paint.morph(g, a, plainOf(a), ease(k), x, y, { ...o, q: A[key] }); else Paint.put(g, n < 7 ? plainOf(a) : now, x, y - (n < 14 ? Math.sin(n / 14 * Math.PI) * 7 : 0), {}, false); };
       pet('cq', A.cat, M.catK, M.catT, 269, 69, { inkA: 1, c: 'red', seed: 8 }, t > FULL + 60 && t % 300 > 288 ? A.catB : t % 900 > 760 ? A.catH : A.catN); pet('dq', A.dog, M.dogK, M.dogT, 396, G + 8, { inkA: 1, c: 'blue', seed: 12 }, t % 420 > 250 || M.dogT < 70 ? A.dogH : A.dogN);
       if (Save.data.done && t > 60) { g.save(); g.globalAlpha = clamp01((t - 60) / 30); suitcase(g, 158, G + 14); Paint.put(g, A.sit[(t % 520 > 400 ? 2 : 0) + Math.floor(t / 40) % 2], 158, G + 34, {}, false); g.restore(); } // день прожит: Алина рядом, на своём чемодане
+      if (M.mode === 'press') { // карандашный лист ждёт
+        Paint.put(g, A.anya, 74, G + 12 + Math.round(Math.sin(M.mt / 34) * .6), {}, false); const s = Core.device === 'touch' ? 'Коснись экрана' : 'Нажми любую кнопку', w = Hand.width(s, 11.4), up = Math.sin(M.mt / 22) * 1.6;
+        sheet(g, 256 - w / 2 - 11, 158 + up, w + 22, 28, { rot: -.008 }); Hand.draw(g, s, 256 - w / 2, 177.5 + up, 11.4, 'anya', { p: 2 }); return;
+      }
       const next = DROPS.find(d => d[0] >= t && d[0] - t < 16), up = next ? -Math.sin((16 - next[0] + t) / 16 * Math.PI) * 5 : Math.sin(t / 34) * .6, sw = DROPS.slice(0, 3).find(d => t >= d[0] - 12 && t < d[0] + 9); if (sw) { const n = t - sw[0]; Paint.put(g, A.sw[sw[4]][n < -5 ? 0 : n < 1 ? 1 : 2], 74, G + 12, {}, false); } else Paint.put(g, A.anya, 74, G + 12 + Math.round(up), { rot: next ? -.035 * Math.sin((16 - next[0] + t) / 16 * Math.PI) : 0 }, false);
       if (next) { const k = 1 - (next[0] - t) / 16, [x, y] = tip(); for (let i = 0; i < 4; i++) { const q = clamp01(k - i * .07); splat(g, x + (next[1] - x) * q, y + (next[2] - y) * q - Math.sin(q * Math.PI) * 40, 5.4 - i, next[4], i); } }
       const k = t >= FULL ? 1 : clamp01((t - 112) / 60); if (k > 0) { const h = Save.data.done ? 7.6 : 9.4, w = Hand.width(SUB, h), x = (Save.data.done ? 324 : 272) - w / 2; /* с Алиной подзаголовок подвинулся */ g.save(); g.globalAlpha = clamp01(k * 4); sheet(g, x - 10, 141, w + 20, 20, { rot: -.008 }); g.restore(); const r = wipe(g, SUB, x, 155, h, k, 'anya', { p: 1.5 }); if (k < 1 && r.tip) pencil(g, r.tip[0], r.tip[1], .7, .6); }
